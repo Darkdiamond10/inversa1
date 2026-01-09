@@ -5,8 +5,13 @@
 #[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -sSL https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/msg-bar/msg)
 DEST="/etc/ADMcgh/bin"
 [[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || { 
-cp ${DEST}/styles.cpp /bin/ejecutar/msg
-source /bin/ejecutar/msg
+    if [[ -e ${DEST}/styles.cpp ]]; then
+        cp ${DEST}/styles.cpp /bin/ejecutar/msg
+        source /bin/ejecutar/msg
+    elif [[ -e /etc/adm-lite/msg ]]; then
+        cp /etc/adm-lite/msg /bin/ejecutar/msg
+        source /bin/ejecutar/msg
+    fi
 }
 [[ -d /etc/ADMcgh/ ]] || mkdir /etc/ADMcgh
 [[ -d ${DEST} ]] || mkdir ${DEST}/
