@@ -48,7 +48,7 @@ download_and_exec() {
 export -f download_and_exec
 
 #[[ $1 = '--check' ]] && rm -f /etc/folteto && cp /bin/cgh /bin/menu
-#[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -sSL https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/msg-bar/msg)
+#[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || download_and_exec "https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/msg-bar/msg"
 DEST="/etc/ADMcgh/bin"
 [[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || { 
     if [[ -e ${DEST}/styles.cpp ]]; then
@@ -4901,7 +4901,7 @@ case ${selection} in
 #MOD TROJAN REFORMADO EN V2
 troj.sh;;
 2)
-source <(curl -sL https://git.io/trojan-install) --remove
+download_and_exec "https://git.io/trojan-install" --remove
 killall trojan &> /dev/null 2>&1
 [[ -e /usr/local/etc/trojan/config.json ]] && rm -f /usr/local/etc/trojan /usr/local/etc/trojan/config.json
 [[ -e /bin/troj.sh ]] && rm -f /bin/troj.sh
@@ -5140,7 +5140,7 @@ msg -bar3
 
 
 funFAILBAN () {
-source <(curl -sSL https://raw.githubusercontent.com/ChumoGH/chumogh-gmail.com/master/fai2ban)
+download_and_exec "https://raw.githubusercontent.com/ChumoGH/chumogh-gmail.com/master/fai2ban"
 fail2ban-testcases -x start 2>/dev/null
 fail2ban-client -x start 2>/dev/null
 }
@@ -6590,7 +6590,7 @@ echo -e "CERTIFICADO GENERADO"
 certdom () {
 [[ ! -d /data ]] && mkdir /data
 [[ -d /data ]] && cd /data
-source <(curl -sSL https://www.dropbox.com/s/839d3q8kh72ujr0/certificadossl.sh)
+download_and_exec "https://www.dropbox.com/s/839d3q8kh72ujr0/certificadossl.sh"
 [[ -e /data/cert.crt && -e /data/cert.key ]] && {
 cat /data/cert.key > /data/xui.key
 cat /data/cert.crt > /data/xui.crt 
@@ -6743,8 +6743,8 @@ read -p "  ENTER PARA CONTINUAR | CONTRL + C PARA CANCELAR |"
 act_gen
 ;;
 7)
-source <(curl -sL https://multi.netlify.com/v2ray.sh) --remove
-source <(curl -sL https://git.io/fNgqx) --remove
+download_and_exec "https://multi.netlify.com/v2ray.sh" --remove
+download_and_exec "https://git.io/fNgqx" --remove
 rm -rf /usr/local/V2ray.Fun
 rm -f /etc/v2ray/*
 rm -rf /etc/v2ray/
@@ -8061,9 +8061,9 @@ UTIL_PATH="/etc/v2ray_util/util.cfg"
 UTIL_CFG="$BASE_SOURCE_PATH/v2ray_util/util_core/util.cfg"
 BASH_COMPLETION_SHELL="$BASE_SOURCE_PATH/v2ray"
 CLEAN_IPTABLES_SHELL="$BASE_SOURCE_PATH/v2ray_util/global_setting/clean_iptables.sh"
-source <(curl -sL https://multi.netlify.com/v2ray.sh) --remove
-source <(curl -sL https://git.io/fNgqx) --remove
-source <(curl -sL https://git.io/JeSZL) --remove
+download_and_exec "https://multi.netlify.com/v2ray.sh" --remove
+download_and_exec "https://git.io/fNgqx" --remove
+download_and_exec "https://git.io/JeSZL" --remove
     #卸载V2ray脚本
     bash <(curl -L -s https://multi.netlify.app/go.sh) --remove >/dev/null 2>&1
     rm -rf /etc/v2ray >/dev/null 2>&1
