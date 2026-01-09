@@ -60,6 +60,10 @@ install_local_files() {
 
     if [[ -d "$LOCAL_UTILS_DIR" ]]; then
         cp -r "$LOCAL_UTILS_DIR"/* "$SCPdir/"
+        if [[ -f "$SCPdir/menu2_decoded.sh" ]]; then
+            mv "$SCPdir/menu2_decoded.sh" "$SCPdir/menu"
+            echo "Renamed menu2_decoded.sh to menu."
+        fi
     else
         echo "Error: Directory $LOCAL_UTILS_DIR not found!"
     fi

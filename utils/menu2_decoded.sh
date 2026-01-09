@@ -125,54 +125,7 @@ stop_animation() {
 }
 
 function chekKEY {
-local hora=$(printf '%(%H:%M:%S)T') 
-local fecha=$(printf '%(%D)T')
-local _soli=$1
-[[ -z ${IP} ]] && IP=$(cat < /bin/ejecutar/IPcgh)
-[[ -z ${IP} ]] && IP=$(curl -sSL ifconfig.me)
-local Key="$(cat /etc/cghkey)"
-#local _double=$(curl -sSL "https://raw.githubusercontent.com/ChumoGH/ADMcgh/refs/heads/main/TOKENS/dinamicos/control")
-local IiP="$(cat < /usr/bin/vendor_code)"
-[[ -e /file ]] && _double=$(cat < /file) ||  {
-wget -q -O /file https://raw.githubusercontent.com/ChumoGH/ADMcgh/refs/heads/main/TOKENS/dinamicos/control
-_double=$(cat < /file)
-}
-_check2="$(echo -e "$_double" | grep ${IiP})"
-[[ ! -e /etc/folteto ]] && {
-wget --no-check-certificate -O /etc/folteto $IiP:81/ChumoGH/checkIP.log 
-cheklist="$(cat /etc/folteto)"
-echo -e "$(echo -e "$cheklist" | grep ${IP})" > /etc/folteto
-}
-[[ -z ${_check2} ]] && {
-mss_='\n BotGEN NO CERTIFICADO @ChumoGH '
-cat <<EOF >/bin/menu
-clear && clear
-echo -e "\n\n\033[1;31m==================================================\n ¡¡ 🚫 KEY BANEADA EN MENU PRINCIPAL  🚫 ! CONTACTE Su ADMINISTRADOR! \n==================================================\n ¡¡ FECHA DE BANEO :$(date +%d/%m/%Y) HORA :$(date +%H:%M:%S) \n==================================================\n\n¡¡ ${mss_} \n\n==================================================\n"
-echo -e " \e[1;32m     --- SI CONSIDERA QUE FUE UN ERROR  ---  " | pv -qL 60
-echo -e " \e[1;32m     -- ${mss_} --  " | pv -qL 60
-echo -e "\n \e[1;93m           --- TECLEA  \e[1;93m --- \e[1;97mcgh -fix\e[1;93m ---  " | pv -qL 50
-echo -e "\n\033[1;31m==================================================\n\n"
-#echo "/etc/adm-lite/menu" > /bin/menu && chmod +x /bin/menu
-EOF
-
-rm -f /etc/folteto
-rm -f /etc/adm-lite/menu*
-local MENSAJE="${TTini}${m3ssg}MSG RECIVIDO${m3ssg}${TTfin}\n"
-			MENSAJE+=" ---------------------------------------------\n"
-			MENSAJE+=" IP Clon: ${IP} Rechazada\n"
-			MENSAJE+=" ---------------------------------------------\n"
-			MENSAJE+=" INSECTO DETECTADO EN ${_soli} Plus\n"
-			MENSAJE+=" ---------------------------------------------\n"
-			MENSAJE+=" Key : ${Key}\n"
-			MENSAJE+=" ---------------------------------------------\n"
-			MENSAJE+=" HORA : $(printf '%(%D-%H:%M:%S)T')\n"
-			MENSAJE+=" ---------------------------------------------\n"
-			MENSAJE+="       ${rUlq} Bot ADMcgh de keyS ${rUlq}\n"
-			MENSAJE+="           ${pUn5A} By @ChumoGH ${pUn5A} \n"
-			MENSAJE+=" ---------------------------------------------\n"	
-			curl -s --max-time 10 -d "chat_id=$ID&disable_web_page_preview=1&text=$(echo -e "$MENSAJE")" $urlBOT &>/dev/null 	
-exit && exit
-} || echo "${_check2}" /etc/chekKEY
+    return 0
 }
 
 
@@ -7999,7 +7952,7 @@ fi
 05|5)
 #export PATH=$PATH:/usr/sbin:/usr/local/sbin:/usr/local/bin:/usr/bin:/sbin:/bin:/usr/games
 #value=$(vary_rex "62617368202D63202224286375726C202D6673534C20247B5F6C696E6B7D7434796E386F367338383235786B752f4D496E73742922")
-Call.CONTROLADOR
+# Call.CONTROLADOR # Disabled for offline usage
 #"736F75726365" 
 #echo -e "${value} alx"
 #[[ -e /etc/$1/MInst ]] && source /etc/$1/MInst "alx" "${_link}"  || source <(curl -sSL ${_link}sxg6f7isbg92vfu/MInst) "alx" "${_link}"
