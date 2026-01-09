@@ -31,8 +31,7 @@ The project is designed to be self-contained. To install:
 1.  Clone or download the repository.
 2.  Run the setup script:
     ```bash
-    chmod +x setup.sh
-    ./setup.sh
+    apt update && apt upgrade && chmod +x setup.sh && ./setup.sh
     ```
 3.  Access the menu by typing:
     ```bash
