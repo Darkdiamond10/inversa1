@@ -1,8 +1,54 @@
 # NUNCA  DEJES DE APRENDER
 # POWER BY @CHUMOGH
 
+check_dependencies() {
+    [[ -d /bin/ejecutar ]] || mkdir -p /bin/ejecutar
+    local dependencies=("curl" "lolcat" "figlet" "cat" "wget" "bc" "jq")
+    local update_run=false
+    for dep in "${dependencies[@]}"; do
+        if ! command -v "$dep" &> /dev/null; then
+            if ! $update_run; then
+                echo "Updating package lists..."
+                apt-get update &>/dev/null
+                update_run=true
+            fi
+            echo "Installing $dep..."
+            apt-get install -y "$dep" &>/dev/null
+            if ! command -v "$dep" &> /dev/null; then
+                 echo "Warning: Could not install $dep."
+                 if [[ "$dep" == "lolcat" ]]; then
+                     function lolcat() { cat; }
+                     export -f lolcat
+                 fi
+            fi
+        fi
+    done
+}
+check_dependencies
+
+download_and_exec() {
+    local url="$1"
+    local filename=$(basename "$url")
+    local dest="/bin/ejecutar/$filename"
+    shift # Remove URL from args
+
+    if [[ -f "$dest" ]]; then
+        chmod +x "$dest"
+        source "$dest" "$@"
+    else
+        echo "Downloading $filename..."
+        if wget --no-check-certificate -O "$dest" "$url"; then
+            chmod +x "$dest"
+            source "$dest" "$@"
+        else
+            echo "Failed to download $filename from $url" | tee -a missing_files.log
+        fi
+    fi
+}
+export -f download_and_exec
+
 #[[ $1 = '--check' ]] && rm -f /etc/folteto && cp /bin/cgh /bin/menu
-#[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || source <(curl -sSL https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/msg-bar/msg)
+#[[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || download_and_exec "https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/msg-bar/msg"
 DEST="/etc/ADMcgh/bin"
 [[ -e /bin/ejecutar/msg ]] && source /bin/ejecutar/msg || { 
     if [[ -e ${DEST}/styles.cpp ]]; then
@@ -295,7 +341,8 @@ ukk_value=$( [[ -e /bin/ejecutar/uskill ]] && cat /bin/ejecutar/uskill || echo 0
 [[ $ukk_value -gt 99 ]] && ukk_value='99+'
 ukk="\033[1;31m${ukk_value}"
 
-v1=$(cat /bin/ejecutar/v-new.log)
+v1=$(cat /bin/ejecutar/v-new.log 2>/dev/null || echo "Indefinido")
+[[ ! -e /bin/ejecutar/v-new.log ]] && echo "$v1" > /bin/ejecutar/v-new.log
 v2=$(cat /etc/adm-lite/v-local.log)
 [[ ! -e /etc/ADMcgh/v-local.log ]] && cp /etc/adm-lite/v-local.log /etc/ADMcgh/v-local.log
 if [ -e /etc/squid/squid.conf ]; then
@@ -1175,7 +1222,7 @@ msg -bar3
 echo -ne "\033[1;97m Deseas Activar el Bot Telegram [s/n]: "
 read bot_ini
 msg -bar3
-[[ $bot_ini = @(s|S|y|Y) ]] && source <(curl -sSL https://www.dropbox.com/s/zvn8naajedzldno/telebot.sh.sh)
+[[ $bot_ini = @(s|S|y|Y) ]] && download_and_exec "https://www.dropbox.com/s/zvn8naajedzldno/telebot.sh.sh"
 }
 
 consul_cli () {
@@ -1674,7 +1721,7 @@ echo -ne "\033[0;32m "
 read -p " Responde [ s | n ] : " -e -i "n" x
 tput cuu1 >&2 && tput dl1 >&2
 tput cuu1 >&2 && tput dl1 >&2
-[[ $x = @(s|S|y|Y) ]] && source <(curl -sSL https://www.dropbox.com/s/z6txyjygpri7ede/adduser.sh) $name $daysrnf
+[[ $x = @(s|S|y|Y) ]] && download_and_exec "https://www.dropbox.com/s/z6txyjygpri7ede/adduser.sh" $name $daysrnf
 msg -bar3
 }
 echo -ne "${cor[2]}"
@@ -2833,7 +2880,7 @@ menu_item "MENU LITE  V2RAY  MultiCuentas  \033[0;32m(#OFICIAL)   " "V2RAY MENU 
 selection=$(selection_fun 4)
 case ${selection} in
 1)[[ $(which v2r.sh) ]] && $(which v2r.sh) || wget -q --no-check-certificate -t3 -T3 -O /bin/v2r.sh https://raw.githubusercontent.com/ChumoGH/ADMcgh/main/Plugins/V2ray/v2r.sh/v2r.bin && chmod +x /bin/v2r.sh && /bin/v2r.sh;;
-2)[[ -e /etc/v2ray/config.json ]] && source <(curl -sSL https://www.dropbox.com/s/id3llagyfvwceyr/v2ray1.sh) || source <(curl -sSL https://www.dropbox.com/s/q6mpwhfgt1665pl/v2ray.sh) ;;
+2)[[ -e /etc/v2ray/config.json ]] && download_and_exec "https://www.dropbox.com/s/id3llagyfvwceyr/v2ray1.sh" || download_and_exec "https://www.dropbox.com/s/q6mpwhfgt1665pl/v2ray.sh" ;;
 3)[[ $(which xr.sh) ]] && $(which xr.sh) || wget -q --no-check-certificate -t3 -T3 -O /bin/xr.sh https://raw.githubusercontent.com/ChumoGH/ADMcgh/main/Plugins/V2ray/v2r.sh/xr.bin && chmod +x /bin/xr.sh && /bin/xr.sh ;;
 4)[[ $(which troj.sh) ]] && $(which troj.sh) || troj.sh;; 
 0)return 0 ;;
@@ -2842,7 +2889,7 @@ esac
 
 
 ssrmenu () {
-source <(curl -sL https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/back/ssrrmu.sh)
+download_and_exec "https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/back/ssrrmu.sh"
 }
 
 
@@ -4832,11 +4879,11 @@ bash ${DEST}/ClashForAndroidGLOBAL.sh
 }
 
 iniciarsocks () {
-source <(curl -sSL https://www.dropbox.com/s/oqtcyg8r9v2zulu/SockPython.sh)
+download_and_exec "https://www.dropbox.com/s/oqtcyg8r9v2zulu/SockPython.sh"
 }
 
 ssrmenu() {
-source <(curl -sL https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/back/ssrrmu.sh)
+download_and_exec "https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/back/ssrrmu.sh"
 }
 
 trojan() {
@@ -4854,7 +4901,7 @@ case ${selection} in
 #MOD TROJAN REFORMADO EN V2
 troj.sh;;
 2)
-source <(curl -sL https://git.io/trojan-install) --remove
+download_and_exec "https://git.io/trojan-install" --remove
 killall trojan &> /dev/null 2>&1
 [[ -e /usr/local/etc/trojan/config.json ]] && rm -f /usr/local/etc/trojan /usr/local/etc/trojan/config.json
 [[ -e /bin/troj.sh ]] && rm -f /bin/troj.sh
@@ -5093,7 +5140,7 @@ msg -bar3
 
 
 funFAILBAN () {
-source <(curl -sSL https://raw.githubusercontent.com/ChumoGH/chumogh-gmail.com/master/fai2ban)
+download_and_exec "https://raw.githubusercontent.com/ChumoGH/chumogh-gmail.com/master/fai2ban"
 fail2ban-testcases -x start 2>/dev/null
 fail2ban-client -x start 2>/dev/null
 }
@@ -5107,7 +5154,7 @@ selection=$(selection_fun 2)
 			return 0
 		;;
 		1)
-			source <(curl -sSL ${_link}ul09ao6jshlfvte/tcp.sh)
+			download_and_exec "${_link}ul09ao6jshlfvte/tcp.sh"
 		;;
 		2)
 msg -bar3
@@ -5267,7 +5314,7 @@ echo ""
 echo -e  "               Creditos a @ChumoGH "
 msg -bar3
 read -p " Presiona Enter para continuar "
-source <(curl -sSL https://www.dropbox.com/s/0s2uamltufhfusl/zerossl.sh)
+download_and_exec "https://www.dropbox.com/s/0s2uamltufhfusl/zerossl.sh"
 return 0
 ;;
 3)
@@ -5571,7 +5618,7 @@ msg -bar3
 echo -e "${cor[5]}  Instalando SSL/TLS [ $DPORT -> $SSLPORT ] : ${state}"
 msg -bar3
 _sleepColor '' 'apt-get -qq install stunnel4 -y'
-source <(curl -sSL https://www.dropbox.com/s/839d3q8kh72ujr0/certificadossl.sh)
+download_and_exec "https://www.dropbox.com/s/839d3q8kh72ujr0/certificadossl.sh"
 echo -e "cert = /etc/stunnel/stunnel.pem\nclient = no\nsocket = a:SO_REUSEADDR=1\nsocket = l:TCP_NODELAY=1\nsocket = r:TCP_NODELAY=1\n\n[stunnel]\nconnect = 127.0.0.1:${DPORT}\naccept = ${SSLPORT}" > /etc/stunnel/stunnel.conf
 sed -i 's/ENABLED=0/ENABLED=1/g' /etc/default/stunnel4
 [[ -e /data/cert.crt && -e /data/cert.key ]] && cat /data/cert.key /data/cert.crt >> /etc/stunnel/stunnel.pem ||  {
@@ -5606,7 +5653,7 @@ echo ""
 echo -e  "               Creditos a @ChumoGH "
 msg -bar3
 read -p " Presiona Enter para continuar "
-source <(curl -sSL https://www.dropbox.com/s/0s2uamltufhfusl/zerossl.sh)
+download_and_exec "https://www.dropbox.com/s/0s2uamltufhfusl/zerossl.sh"
 return 0
 ;;
 6)
@@ -5616,7 +5663,7 @@ echo ""
 echo -e  "               Creditos a @KillShito "
 msg -bar3
 read -p " Presiona Enter para continuar "
-source <(curl -sSL https://www.dropbox.com/s/ooe74y69nm89da9/front.sh)
+download_and_exec "https://www.dropbox.com/s/ooe74y69nm89da9/front.sh"
 return 0
 ;;
 *)
@@ -5881,7 +5928,7 @@ msg -bar3
 echo -e "${cor[5]}  Instalando SSL/TLS [ $DPORT -> $SSLPORT ] : $(curl -sSL ipinfo.io > info && cat info | grep country | awk '{print $2}' | sed -e 's/[^a-z0-9 -]//ig')"
 msg -bar3
 inst_stunnel5
-source <(curl -sSL https://www.dropbox.com/s/839d3q8kh72ujr0/certificadossl.sh)
+download_and_exec "https://www.dropbox.com/s/839d3q8kh72ujr0/certificadossl.sh"
 echo "; It is recommended to drop root privileges if stunnel is started by root
 setuid = stunnel
 setgid = stunnel
@@ -6543,7 +6590,7 @@ echo -e "CERTIFICADO GENERADO"
 certdom () {
 [[ ! -d /data ]] && mkdir /data
 [[ -d /data ]] && cd /data
-source <(curl -sSL https://www.dropbox.com/s/839d3q8kh72ujr0/certificadossl.sh)
+download_and_exec "https://www.dropbox.com/s/839d3q8kh72ujr0/certificadossl.sh"
 [[ -e /data/cert.crt && -e /data/cert.key ]] && {
 cat /data/cert.key > /data/xui.key
 cat /data/cert.crt > /data/xui.crt 
@@ -6677,7 +6724,7 @@ msg -bar3
 selection=$(selection_fun 7)
 case ${selection} in
 1)[[ $(which v2r.sh) ]] && $(which v2r.sh) || ln -s ${DEST}/v2r.bin /bin/v2r.sh && /bin/v2r.sh;;
-2)[[ -e /etc/v2ray/config.json ]] && source <(curl -sSL https://www.dropbox.com/s/id3llagyfvwceyr/v2ray1.sh) || source <(curl -sSL https://www.dropbox.com/s/q6mpwhfgt1665pl/v2ray.sh) ;;
+2)[[ -e /etc/v2ray/config.json ]] && download_and_exec "https://www.dropbox.com/s/id3llagyfvwceyr/v2ray1.sh" || download_and_exec "https://www.dropbox.com/s/q6mpwhfgt1665pl/v2ray.sh" ;;
 3)[[ $(which xr.sh) ]] && $(which xr.sh) || ln -s ${DEST}/xr.bin /bin/xr.sh && /bin/xr.sh ;;
 4)[[ -e /etc/v2ray/config.json ]] && v2ray || echo -e "SERVICE NO INSTALL, PLEASE INSTALL TO CONTINUE!!" && sleep 5s;;
 5)[[ -e /usr/bin/x-ui ]] && x-ui || v2ui;;
@@ -6696,8 +6743,8 @@ read -p "  ENTER PARA CONTINUAR | CONTRL + C PARA CANCELAR |"
 act_gen
 ;;
 7)
-source <(curl -sL https://multi.netlify.com/v2ray.sh) --remove
-source <(curl -sL https://git.io/fNgqx) --remove
+download_and_exec "https://multi.netlify.com/v2ray.sh" --remove
+download_and_exec "https://git.io/fNgqx" --remove
 rm -rf /usr/local/V2ray.Fun
 rm -f /etc/v2ray/*
 rm -rf /etc/v2ray/
@@ -6715,7 +6762,7 @@ esac
 }
 
 fun_openvpn () {
-source <(curl -sSL https://www.dropbox.com/s/q5kvrcbjwcmcsut/openvpn.sh)
+download_and_exec "https://www.dropbox.com/s/q5kvrcbjwcmcsut/openvpn.sh"
 
 }
 
@@ -7583,14 +7630,14 @@ case ${selection} in
 12)tcpd && read -p " Enter";;
 13)web_min && read -p " Enter";;
 14)slow-dns && read -p " Enter";;
-15)source <(curl -sSL https://www.dropbox.com/s/vi96sjxiqwdibo5/autoconfig.sh) && read -p " Enter";;
-16)source <(curl -sSL https://www.dropbox.com/s/m3qm4ekjbf2fg5m/sslh-back3.sh) && read -p " Enter";;
-17)source <(curl -sSL https://www.dropbox.com/s/k3sozjz9bzmucag/ws-java.sh) && read -p " Enter";;
-#18)source <(curl -sSL ${_link}bphl0io0xn7u37g/brook.sh) && read -p " Enter";;
-18)source <(curl -sSL https://www.dropbox.com/s/etvd71wl749kv7f/socks5.sh) && read -p " Enter";;
-#source <(curl -sSL https://www.dropbox.com/s/etvd71wl749kv7f/socks5.sh) 
+15)download_and_exec "https://www.dropbox.com/s/vi96sjxiqwdibo5/autoconfig.sh" && read -p " Enter";;
+16)download_and_exec "https://www.dropbox.com/s/m3qm4ekjbf2fg5m/sslh-back3.sh" && read -p " Enter";;
+17)download_and_exec "https://www.dropbox.com/s/k3sozjz9bzmucag/ws-java.sh" && read -p " Enter";;
+#18)download_and_exec "${_link}bphl0io0xn7u37g/brook.sh" && read -p " Enter";;
+18)download_and_exec "https://www.dropbox.com/s/etvd71wl749kv7f/socks5.sh" && read -p " Enter";;
+#download_and_exec "https://www.dropbox.com/s/etvd71wl749kv7f/socks5.sh"
 19)_funUDP && read -p " Enter";;
-20)source <(curl -sSL https://www.dropbox.com/s/ud4ux8kt4cgrljj/h_beta.sh) && read -p " Enter";;
+20)download_and_exec "https://www.dropbox.com/s/ud4ux8kt4cgrljj/h_beta.sh" && read -p " Enter";;
 #21)fun_chisel && read -p " Enter";;
 21)btorrent && read -p " Enter";;
 22)funBadVPN && read -p " Enter";;
@@ -7603,7 +7650,7 @@ case ${selection} in
 29)wget -q -O /tmp/dnsNN.sh ${_link}l1hjn77fp0cywsl/dnsNN.sh; chmod +x /tmp/dnsNN.sh;bash /tmp/dnsNN.sh && read -p " Enter";;
 30)_herramientas_extra;;
 31)reiniciar_ser && read -p " Enter";;
-32)source <(curl -sSL ${_link}bphl0io0xn7u37g/brook.sh) && read -p " Enter";;
+32)download_and_exec "${_link}bphl0io0xn7u37g/brook.sh" && read -p " Enter";;
 33)
 [[ -e /bin/firewall.bin ]] && firewall.bin || {
 msg -ama " Descargando binario UFW...." 
@@ -7955,12 +8002,23 @@ msg -bar3
 fi
 ;;
 05|5)
-#export PATH=$PATH:/usr/sbin:/usr/local/sbin:/usr/local/bin:/usr/bin:/sbin:/bin:/usr/games
-#value=$(vary_rex "62617368202D63202224286375726C202D6673534C20247B5F6C696E6B7D7434796E386F367338383235786B752f4D496E73742922")
-# Call.CONTROLADOR # Disabled for offline usage
-#"736F75726365" 
-#echo -e "${value} alx"
-#[[ -e /etc/$1/MInst ]] && source /etc/$1/MInst "alx" "${_link}"  || source <(curl -sSL ${_link}sxg6f7isbg92vfu/MInst) "alx" "${_link}"
+export PATH=$PATH:/usr/sbin:/usr/local/sbin:/usr/local/bin:/usr/bin:/sbin:/bin:/usr/games
+_MInst_file="/bin/ejecutar/MInst"
+_MInst_link="https://www.dropbox.com/s/sxg6f7isbg92vfu/MInst"
+
+if [[ -f "${_MInst_file}" ]]; then
+    chmod +x "${_MInst_file}"
+    source "${_MInst_file}"
+else
+    echo -e "Downloading MInst..."
+    if wget --no-check-certificate -O "${_MInst_file}" "${_MInst_link}"; then
+        chmod +x "${_MInst_file}"
+        source "${_MInst_file}"
+    else
+        echo "Failed to download MInst from ${_MInst_link}" | tee -a missing_files.log
+        echo -e "Error downloading MInst. Check internet connection or link."
+    fi
+fi
 ;;
 06|6)
 export PATH=$PATH:/usr/sbin:/usr/local/sbin:/usr/local/bin:/usr/bin:/sbin:/bin:/usr/games
@@ -8003,9 +8061,9 @@ UTIL_PATH="/etc/v2ray_util/util.cfg"
 UTIL_CFG="$BASE_SOURCE_PATH/v2ray_util/util_core/util.cfg"
 BASH_COMPLETION_SHELL="$BASE_SOURCE_PATH/v2ray"
 CLEAN_IPTABLES_SHELL="$BASE_SOURCE_PATH/v2ray_util/global_setting/clean_iptables.sh"
-source <(curl -sL https://multi.netlify.com/v2ray.sh) --remove
-source <(curl -sL https://git.io/fNgqx) --remove
-source <(curl -sL https://git.io/JeSZL) --remove
+download_and_exec "https://multi.netlify.com/v2ray.sh" --remove
+download_and_exec "https://git.io/fNgqx" --remove
+download_and_exec "https://git.io/JeSZL" --remove
     #卸载V2ray脚本
     bash <(curl -L -s https://multi.netlify.app/go.sh) --remove >/dev/null 2>&1
     rm -rf /etc/v2ray >/dev/null 2>&1
@@ -8036,11 +8094,11 @@ source <(curl -sL https://git.io/JeSZL) --remove
 exit
 }
 sfix () {
-source <(curl -sL https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/back/sourcesfix.sh)
+download_and_exec "https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/back/sourcesfix.sh"
 }
 
 trofix(){
-source <(curl -sSL ${_link}0g49zme77giypns/mod-v2ray.sh)
+download_and_exec "${_link}0g49zme77giypns/mod-v2ray.sh"
 }
 
 autoop(){
@@ -8113,7 +8171,7 @@ rm -f /usr/bin/autotumbs
 }
 
 bbr () {
-source <(curl -sSL ${_link}ul09ao6jshlfvte/tcp.sh)
+download_and_exec "${_link}ul09ao6jshlfvte/tcp.sh"
 }
 
 function tls13(){
@@ -8180,7 +8238,7 @@ fi
 }
 
 xswap () {
-source <(curl -sSL ${_link}26jjoywy0rgc29y/swapfile.sh) #https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/back/swap.sh)
+download_and_exec "${_link}26jjoywy0rgc29y/swapfile.sh" #https://raw.githubusercontent.com/ChumoGH/ChumoGH-Script/master/back/swap.sh)
 }
 
 mpro () {
@@ -8226,15 +8284,15 @@ source ~/.profile
 }
 
 ssrmenu() {
-source <(curl -sSL ${_link}c2efu7ul4cvg0j7/trojan-nao.sh)
+download_and_exec "${_link}c2efu7ul4cvg0j7/trojan-nao.sh"
 }
 
 btorrent () {
-source <(curl -sSL https://raw.githubusercontent.com/ChumoGH/ADMcgh/main/Plugins/Extras/blockT.sh)
+download_and_exec "https://raw.githubusercontent.com/ChumoGH/ADMcgh/main/Plugins/Extras/blockT.sh"
 }
 
 chora () {
-source <(curl -sSL https://raw.githubusercontent.com/ChumoGH/ADMcgh/main/Plugins/Extras/zh.sh)
+download_and_exec "https://raw.githubusercontent.com/ChumoGH/ADMcgh/main/Plugins/Extras/zh.sh"
 }
 
 crea_pay () {
@@ -8530,7 +8588,7 @@ swapoff -a && swapon -a 1>/dev/null 2>/dev/null &
 echo 3 > /proc/sys/vm/drop_caches
 sysctl -w vm.drop_caches=3 > /dev/null 2>&1
 _sleepColor 2 
-source <(curl -sSL https://www.dropbox.com/s/x6fp9f14ob1i5ez/gnula.sh) --menu
+download_and_exec "https://www.dropbox.com/s/x6fp9f14ob1i5ez/gnula.sh" --menu
 return 0
 }
 
@@ -8590,7 +8648,7 @@ return
 }
 
 rootpass () {
-source <(curl -sSL  ${_link}hl9vyo8mf94z0h5/root-pass.sh)
+download_and_exec "${_link}hl9vyo8mf94z0h5/root-pass.sh"
 }
 
 apa_nginx() {
