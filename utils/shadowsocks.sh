@@ -282,42 +282,43 @@ fi
 }
 download_files(){
 cd ${cur_dir}
-if   [ "${selected}" == "1" ]; then
-download "${shadowsocks_python_file}.zip" "${shadowsocks_python_url}"
-if check_sys packageManager yum; then
-download "${shadowsocks_python_init}" "${shadowsocks_python_centos}"
-elif check_sys packageManager apt; then
-download "${shadowsocks_python_init}" "${shadowsocks_python_debian}"
-fi
-elif [ "${selected}" == "2" ]; then
-download "${shadowsocks_r_file}.tar.gz" "${shadowsocks_r_url}"
-if check_sys packageManager yum; then
-download "${shadowsocks_r_init}" "${shadowsocks_r_centos}"
-elif check_sys packageManager apt; then
-download "${shadowsocks_r_init}" "${shadowsocks_r_debian}"
-fi
-elif [ "${selected}" == "3" ]; then
-if is_64bit; then
-download "${shadowsocks_go_file_64}.gz" "${shadowsocks_go_url_64}"
-else
-download "${shadowsocks_go_file_32}.gz" "${shadowsocks_go_url_32}"
-fi
-if check_sys packageManager yum; then
-download "${shadowsocks_go_init}" "${shadowsocks_go_centos}"
-elif check_sys packageManager apt; then
-download "${shadowsocks_go_init}" "${shadowsocks_go_debian}"
-fi
-elif [ "${selected}" == "4" ]; then
-get_libev_ver
-shadowsocks_libev_file="shadowsocks-libev-$(echo ${libev_ver} | sed -e 's/^[a-zA-Z]//g')"
-shadowsocks_libev_url="https://github.com/shadowsocks/shadowsocks-libev/releases/download/${libev_ver}/${shadowsocks_libev_file}.tar.gz"
-download "${shadowsocks_libev_file}.tar.gz" "${shadowsocks_libev_url}"
-if check_sys packageManager yum; then
-download "${shadowsocks_libev_init}" "${shadowsocks_libev_centos}"
-elif check_sys packageManager apt; then
-download "${shadowsocks_libev_init}" "${shadowsocks_libev_debian}"
-fi
-fi
+echo "Skipping downloads. Assuming files are present locally in ${cur_dir}."
+# if   [ "${selected}" == "1" ]; then
+# download "${shadowsocks_python_file}.zip" "${shadowsocks_python_url}"
+# if check_sys packageManager yum; then
+# download "${shadowsocks_python_init}" "${shadowsocks_python_centos}"
+# elif check_sys packageManager apt; then
+# download "${shadowsocks_python_init}" "${shadowsocks_python_debian}"
+# fi
+# elif [ "${selected}" == "2" ]; then
+# download "${shadowsocks_r_file}.tar.gz" "${shadowsocks_r_url}"
+# if check_sys packageManager yum; then
+# download "${shadowsocks_r_init}" "${shadowsocks_r_centos}"
+# elif check_sys packageManager apt; then
+# download "${shadowsocks_r_init}" "${shadowsocks_r_debian}"
+# fi
+# elif [ "${selected}" == "3" ]; then
+# if is_64bit; then
+# download "${shadowsocks_go_file_64}.gz" "${shadowsocks_go_url_64}"
+# else
+# download "${shadowsocks_go_file_32}.gz" "${shadowsocks_go_url_32}"
+# fi
+# if check_sys packageManager yum; then
+# download "${shadowsocks_go_init}" "${shadowsocks_go_centos}"
+# elif check_sys packageManager apt; then
+# download "${shadowsocks_go_init}" "${shadowsocks_go_debian}"
+# fi
+# elif [ "${selected}" == "4" ]; then
+# get_libev_ver
+# shadowsocks_libev_file="shadowsocks-libev-$(echo ${libev_ver} | sed -e 's/^[a-zA-Z]//g')"
+# shadowsocks_libev_url="https://github.com/shadowsocks/shadowsocks-libev/releases/download/${libev_ver}/${shadowsocks_libev_file}.tar.gz"
+# download "${shadowsocks_libev_file}.tar.gz" "${shadowsocks_libev_url}"
+# if check_sys packageManager yum; then
+# download "${shadowsocks_libev_init}" "${shadowsocks_libev_centos}"
+# elif check_sys packageManager apt; then
+# download "${shadowsocks_libev_init}" "${shadowsocks_libev_debian}"
+# fi
+# fi
 }
 get_char(){
 SAVEDSTTY=$(stty -g)
@@ -747,14 +748,18 @@ char=`get_char`
 install_libsodium(){
 if [ ! -f /usr/lib/libsodium.a ]; then
 cd ${cur_dir}
-download "${libsodium_file}.tar.gz" "${libsodium_url}"
-tar zxf ${libsodium_file}.tar.gz
-cd ${libsodium_file}
-./configure --prefix=/usr && make && make install
-if [ $? -ne 0 ]; then
-echo -e "[${red}Error${plain}] ${libsodium_file} install failed."
-install_cleanup
-exit 1
+# download "${libsodium_file}.tar.gz" "${libsodium_url}"
+if [ -f "${libsodium_file}.tar.gz" ]; then
+    tar zxf ${libsodium_file}.tar.gz
+    cd ${libsodium_file}
+    ./configure --prefix=/usr && make && make install
+    if [ $? -ne 0 ]; then
+    echo -e "[${red}Error${plain}] ${libsodium_file} install failed."
+    install_cleanup
+    exit 1
+    fi
+else
+    echo -e "[${red}Error${plain}] ${libsodium_file}.tar.gz not found locally. Skipping install."
 fi
 else
 echo -e "[${green}Info${plain}] ${libsodium_file} already installed."
@@ -763,15 +768,19 @@ fi
 install_mbedtls(){
 if [ ! -f /usr/lib/libmbedtls.a ]; then
 cd ${cur_dir}
-download "${mbedtls_file}-gpl.tgz" "${mbedtls_url}"
-tar xf ${mbedtls_file}-gpl.tgz
-cd ${mbedtls_file}
-make SHARED=1 CFLAGS=-fPIC
-make DESTDIR=/usr install
-if [ $? -ne 0 ]; then
-echo -e "[${red}Error${plain}] ${mbedtls_file} install failed."
-install_cleanup
-exit 1
+# download "${mbedtls_file}-gpl.tgz" "${mbedtls_url}"
+if [ -f "${mbedtls_file}-gpl.tgz" ]; then
+    tar xf ${mbedtls_file}-gpl.tgz
+    cd ${mbedtls_file}
+    make SHARED=1 CFLAGS=-fPIC
+    make DESTDIR=/usr install
+    if [ $? -ne 0 ]; then
+    echo -e "[${red}Error${plain}] ${mbedtls_file} install failed."
+    install_cleanup
+    exit 1
+    fi
+else
+     echo -e "[${red}Error${plain}] ${mbedtls_file}-gpl.tgz not found locally. Skipping install."
 fi
 else
 echo -e "[${green}Info${plain}] ${mbedtls_file} already installed."
