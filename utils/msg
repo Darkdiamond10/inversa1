@@ -271,3 +271,4 @@ export -f print_center
 export -f in_opcion
 export -f del
 export -f menu_item
+export -f selection_fun
